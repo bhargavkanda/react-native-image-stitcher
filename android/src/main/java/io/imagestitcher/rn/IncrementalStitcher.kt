@@ -1508,6 +1508,13 @@ class IncrementalStitcher(
                     timings.putMap("appliedBudgets", ab)
                 }
                 map.putMap("timings", timings)
+                // The returned paths belong to the host after a successful finalize.
+                // Do not let a later cancel or bridge teardown delete this session
+                // while the host is using the keyframes. Old sessions remain eligible
+                // for cleanupKeyframes' age-based garbage collection.
+                if (captureSessionDir === captureSessionDirSnapshot) {
+                    captureSessionDir = null
+                }
                 promise.resolve(map)
             } catch (t: Throwable) {
                 promise.reject("incremental-finalize-failed", t.message, t)
